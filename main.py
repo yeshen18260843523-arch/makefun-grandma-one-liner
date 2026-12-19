@@ -1,23 +1,36 @@
-"""Grandma's text: sweet on the surface, devastating underneath."""
+"""Grandma is the original search engine."""
+import pathlib
 
-from pathlib import Path
+GRANDMA_SAYS = (
+    "My grandma doesn't need Google; she raised the people who keep "
+    "asking her where everything is."
+)
+CAP = 120
 
-parts = [
-    "Sweetie, I only texted 'K'",
-    "because the phone is small,",
-    "not because your life choices finally impressed me.",
-]
+class TooWordy(Exception):
+    pass
 
+def sanity(text):
+    if len(text) > CAP:
+        raise TooWordy(f"{len(text)} chars beats the {CAP} cap")
+    if "\n" in text or "\r" in text:
+        raise TooWordy("one liner means one line")
+    if "\t" in text or any(ord(c) < 32 for c in text):
+        raise TooWordy("no tabs or control characters")
+    if "grandma" not in text.lower():
+        raise TooWordy("grandma must be in the joke")
+    if "Google" not in text:
+        raise TooWordy("the search engine she replaces must be named")
+    if not text.endswith("."):
+        raise TooWordy("grandma finishes her sentences")
+    return text
 
-def grandma_says() -> str:
-    # A tiny excuse for a tiny reply, then the real opinion arrives.
-    return " ".join(parts)
-
+def run():
+    line = sanity(GRANDMA_SAYS)
+    folder = pathlib.Path("/output") if pathlib.Path("/output").is_dir() else pathlib.Path(__file__).parent
+    (folder / "entry.txt").write_text(line, encoding="utf-8")
+    print(line)
+    print(len(line))
 
 if __name__ == "__main__":
-    message = grandma_says()
-    assert len(message) <= 120 and message.startswith("Sweetie,") and "'K'" in message
-    out = Path("/output")
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "entry.txt").write_text(message, encoding="utf-8")
-    print(message)
+    run()
